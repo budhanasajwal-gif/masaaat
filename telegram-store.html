@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>SajawalStore – Telegram Stars & Premium</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #0d1117;
+    --surface:  #161b22;
+    --card:     #1c2330;
+    --border:   #30363d;
+    --blue:     #2B9FFF;
+    --blue-glow:#2B9FFF33;
+    --star:     #FFD60A;
+    --star-glow:#FFD60A33;
+    --premium:  #A855F7;
+    --prem-glow:#A855F733;
+    --green:    #3FB950;
+    --red:      #F85149;
+    --text:     #e6edf3;
+    --muted:    #8b949e;
+    --radius:   16px;
+    --radius-sm:10px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events:none; z-index:0; opacity:.4;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    position: sticky; top:0; z-index:100;
+    background: rgba(13,17,23,.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex; align-items: center; gap:14px;
+  }
+  .header-logo {
+    width:42px; height:42px; border-radius:12px;
+    background: linear-gradient(135deg,#2B9FFF,#0057b8);
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; box-shadow: 0 0 18px var(--blue-glow);
+    flex-shrink:0;
+  }
+  .header-info h1 {
+    font-family:'Syne',sans-serif; font-size:17px; font-weight:800;
+    line-height:1.1;
+  }
+  .header-info span {
+    font-size:11px; color:var(--muted);
+  }
+  .header-badge {
+    margin-left:auto;
+    background: var(--green);
+    color:#000; font-weight:700; font-size:10px;
+    padding:3px 8px; border-radius:20px;
+    display:flex; align-items:center; gap:4px;
+  }
+  .dot { width:6px; height:6px; background:#000; border-radius:50%;
+         animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  /* ── HERO ── */
+  .hero {
+    position:relative; padding:30px 20px 20px;
+    text-align:center; overflow:hidden;
+  }
+  .hero-glow {
+    position:absolute; top:-60px; left:50%; transform:translateX(-50%);
+    width:340px; height:200px;
+    background: radial-gradient(ellipse, rgba(43,159,255,.18) 0%, transparent 70%);
+    pointer-events:none;
+  }
+  .hero h2 {
+    font-family:'Syne',sans-serif; font-size:26px; font-weight:800;
+    line-height:1.2; margin-bottom:8px;
+  }
+  .hero h2 span { color:var(--blue); }
+  .hero p { color:var(--muted); font-size:14px; line-height:1.6; max-width:300px; margin:0 auto; }
+
+  /* ── TRUST STRIP ── */
+  .trust-strip {
+    display:flex; gap:10px; padding:0 20px 20px; overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .trust-strip::-webkit-scrollbar { display:none; }
+  .trust-pill {
+    flex-shrink:0;
+    background: var(--card);
+    border:1px solid var(--border);
+    border-radius:20px; padding:8px 14px;
+    display:flex; align-items:center; gap:7px;
+    font-size:12px; font-weight:500; white-space:nowrap;
+  }
+  .trust-pill .icon { font-size:15px; }
+
+  /* ── SECTION HEADER ── */
+  .section-head {
+    padding: 8px 20px 14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .section-head .badge {
+    font-size:20px;
+    width:38px; height:38px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .badge-star { background: var(--star-glow); }
+  .badge-prem { background: var(--prem-glow); }
+  .badge-info { background: rgba(43,159,255,.15); }
+  .section-head h3 {
+    font-family:'Syne',sans-serif; font-size:17px; font-weight:700;
+  }
+  .section-head p { font-size:12px; color:var(--muted); margin-top:1px; }
+
+  /* ── CARDS GRID ── */
+  .cards {
+    padding:0 20px 24px;
+    display:grid; grid-template-columns:1fr 1fr; gap:12px;
+  }
+
+  .card {
+    background: var(--card);
+    border:1px solid var(--border);
+    border-radius: var(--radius);
+    padding:16px; cursor:pointer; position:relative;
+    transition: transform .2s, box-shadow .2s, border-color .2s;
+    overflow:hidden;
+  }
+  .card::before {
+    content:'';
+    position:absolute; inset:0;
+    opacity:0; transition:opacity .2s;
+    pointer-events:none;
+  }
+  .card.star-card::before { background: radial-gradient(circle at 80% 20%, var(--star-glow), transparent 60%); }
+  .card.prem-card::before { background: radial-gradient(circle at 80% 20%, var(--prem-glow), transparent 60%); }
+  .card:hover { transform:translateY(-2px); }
+  .card:hover::before { opacity:1; }
+  .card.star-card:hover { border-color:var(--star); box-shadow:0 8px 24px var(--star-glow); }
+  .card.prem-card:hover { border-color:var(--premium); box-shadow:0 8px 24px var(--prem-glow); }
+  .card:active { transform:scale(.97); }
+
+  .card .best-tag {
+    position:absolute; top:10px; right:-1px;
+    background: var(--blue);
+    font-size:9px; font-weight:700;
+    padding:2px 8px 2px 10px; color:#fff;
+    border-radius:4px 0 0 4px;
+    letter-spacing:.5px; text-transform:uppercase;
+  }
+  .card .best-tag.gold { background: var(--star); color:#000; }
+  .card .best-tag.prem { background: var(--premium); }
+
+  .card-icon { font-size:28px; margin-bottom:10px; display:block; }
+  .card-amount {
+    font-family:'Syne',sans-serif; font-size:20px; font-weight:800;
+    margin-bottom:2px;
+  }
+  .card-amount.star { color:var(--star); }
+  .card-amount.prem { color:var(--premium); }
+  .card-label { font-size:11px; color:var(--muted); margin-bottom:10px; }
+  .card-price {
+    font-size:15px; font-weight:700; color:var(--text);
+  }
+  .card-price sub { font-size:10px; color:var(--muted); font-weight:400; }
+  .card-per { font-size:10px; color:var(--muted); margin-top:2px; }
+
+  /* ── FULL-WIDTH CARD ── */
+  .card-full {
+    margin:0 20px 12px;
+    background: var(--card);
+    border:1px solid var(--border);
+    border-radius: var(--radius);
+    padding:16px 18px; cursor:pointer;
+    display:flex; align-items:center; gap:14px;
+    position:relative; overflow:hidden;
+    transition: transform .2s, box-shadow .2s, border-color .2s;
+  }
+  .card-full::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(circle at 90% 50%, var(--prem-glow), transparent 60%);
+    opacity:0; transition:opacity .2s; pointer-events:none;
+  }
+  .card-full:hover { transform:translateY(-2px); border-color:var(--premium); box-shadow:0 8px 24px var(--prem-glow); }
+  .card-full:hover::before { opacity:1; }
+  .card-full:active { transform:scale(.98); }
+
+  .card-full .icon-big { font-size:36px; }
+  .card-full .info { flex:1; }
+  .card-full .info h4 {
+    font-family:'Syne',sans-serif; font-weight:700; font-size:16px;
+    color:var(--premium);
+  }
+  .card-full .info p { font-size:12px; color:var(--muted); margin-top:3px; }
+  .card-full .price-col { text-align:right; }
+  .card-full .price-col .price { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; }
+  .card-full .price-col .per { font-size:10px; color:var(--muted); }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height:1px; background:var(--border);
+    margin:4px 20px 20px;
+  }
+
+  /* ── HOW IT WORKS ── */
+  .steps { padding:0 20px 24px; display:flex; flex-direction:column; gap:10px; }
+  .step {
+    display:flex; gap:14px; align-items:flex-start;
+    background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius-sm); padding:14px 16px;
+  }
+  .step-num {
+    flex-shrink:0;
+    width:30px; height:30px; border-radius:50%;
+    background: linear-gradient(135deg,var(--blue),#0057b8);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Syne',sans-serif; font-weight:800; font-size:13px;
+    color:#fff;
+  }
+  .step-text h4 { font-size:13px; font-weight:600; margin-bottom:3px; }
+  .step-text p { font-size:12px; color:var(--muted); line-height:1.5; }
+  .step-text code {
+    font-size:11px;
+    background:rgba(43,159,255,.15);
+    color:var(--blue);
+    border-radius:4px; padding:1px 5px;
+    font-family:monospace; word-break:break-all;
+  }
+
+  /* ── WALLET BOX ── */
+  .wallet-box {
+    margin:0 20px 24px;
+    background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); padding:16px 18px;
+  }
+  .wallet-label {
+    font-size:11px; color:var(--muted); text-transform:uppercase;
+    letter-spacing:.8px; margin-bottom:8px; font-weight:600;
+  }
+  .wallet-addr {
+    font-family:monospace; font-size:12px; color:var(--green);
+    word-break:break-all; line-height:1.6;
+    background:rgba(63,185,80,.08); border:1px solid rgba(63,185,80,.2);
+    border-radius:8px; padding:10px 12px; margin-bottom:10px;
+  }
+  .copy-btn {
+    width:100%; padding:11px;
+    background:rgba(63,185,80,.12); border:1px solid rgba(63,185,80,.3);
+    border-radius:8px; color:var(--green);
+    font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600;
+    cursor:pointer; transition:background .2s;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .copy-btn:hover { background:rgba(63,185,80,.2); }
+
+  /* ── SUPPORT ── */
+  .support-box {
+    margin:0 20px 32px;
+    background: linear-gradient(135deg, rgba(43,159,255,.1), rgba(43,159,255,.04));
+    border:1px solid rgba(43,159,255,.25);
+    border-radius:var(--radius); padding:20px 18px;
+    text-align:center;
+  }
+  .support-box .avatar {
+    width:56px; height:56px; border-radius:50%;
+    background:linear-gradient(135deg,#2B9FFF,#0057b8);
+    margin:0 auto 12px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px;
+    box-shadow:0 0 24px var(--blue-glow);
+  }
+  .support-box h4 { font-family:'Syne',sans-serif; font-weight:700; font-size:16px; margin-bottom:4px; }
+  .support-box p { color:var(--muted); font-size:13px; margin-bottom:14px; }
+  .tg-btn {
+    display:inline-flex; align-items:center; gap:8px;
+    padding:12px 24px;
+    background:var(--blue); color:#fff;
+    border:none; border-radius:12px;
+    font-family:'DM Sans',sans-serif; font-weight:700; font-size:14px;
+    cursor:pointer; text-decoration:none;
+    transition:background .2s, transform .2s;
+    box-shadow:0 4px 20px var(--blue-glow);
+  }
+  .tg-btn:hover { background:#1a8ae0; transform:translateY(-1px); }
+
+  /* ── BOTTOM INFO ── */
+  .bottom-note {
+    text-align:center; font-size:11px; color:var(--muted);
+    padding:0 20px 40px; line-height:1.8;
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position:fixed; inset:0; z-index:200;
+    background:rgba(0,0,0,.7); backdrop-filter:blur(6px);
+    display:flex; align-items:flex-end; justify-content:center;
+    opacity:0; pointer-events:none; transition:opacity .25s;
+  }
+  .modal-overlay.open { opacity:1; pointer-events:all; }
+
+  .modal {
+    width:100%; max-width:480px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:24px 24px 0 0;
+    padding:28px 24px 40px;
+    transform:translateY(100%); transition:transform .3s cubic-bezier(.32,.72,0,1);
+  }
+  .modal-overlay.open .modal { transform:translateY(0); }
+
+  .modal-drag { width:40px; height:4px; background:var(--border); border-radius:2px; margin:0 auto 20px; }
+  .modal-icon { font-size:48px; text-align:center; margin-bottom:12px; }
+  .modal h3 {
+    font-family:'Syne',sans-serif; font-size:20px; font-weight:800;
+    text-align:center; margin-bottom:4px;
+  }
+  .modal .sub { text-align:center; color:var(--muted); font-size:13px; margin-bottom:20px; }
+  .modal-price {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:12px; padding:14px 16px; margin-bottom:16px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .modal-price .lbl { font-size:13px; color:var(--muted); }
+  .modal-price .val { font-family:'Syne',sans-serif; font-weight:800; font-size:18px; color:var(--blue); }
+
+  .modal-steps { margin-bottom:18px; display:flex; flex-direction:column; gap:8px; }
+  .ms { display:flex; gap:10px; align-items:flex-start; }
+  .ms-num {
+    flex-shrink:0; width:22px; height:22px; border-radius:50%;
+    background:var(--blue); display:flex; align-items:center;
+    justify-content:center; font-size:11px; font-weight:700; margin-top:1px;
+  }
+  .ms p { font-size:12px; color:var(--muted); line-height:1.5; }
+  .ms p strong { color:var(--text); }
+
+  .modal-addr {
+    font-family:monospace; font-size:11px; color:var(--green);
+    word-break:break-all; background:rgba(63,185,80,.08);
+    border:1px solid rgba(63,185,80,.2); border-radius:8px; padding:10px;
+    margin-bottom:12px; line-height:1.6;
+  }
+
+  .modal-btn {
+    width:100%; padding:15px;
+    background: linear-gradient(135deg,#2B9FFF,#0057b8);
+    border:none; border-radius:14px;
+    color:#fff; font-family:'DM Sans',sans-serif;
+    font-size:15px; font-weight:700;
+    cursor:pointer; text-decoration:none;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    transition:opacity .2s, transform .2s;
+    box-shadow:0 6px 24px var(--blue-glow);
+  }
+  .modal-btn:hover { opacity:.9; transform:translateY(-1px); }
+  .modal-close {
+    width:100%; padding:13px;
+    background:transparent; border:1px solid var(--border);
+    border-radius:14px; color:var(--muted);
+    font-family:'DM Sans',sans-serif; font-size:14px;
+    cursor:pointer; margin-top:8px;
+    transition:background .2s;
+  }
+  .modal-close:hover { background:var(--card); }
+
+  /* ── TOAST ── */
+  .toast {
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px);
+    background:var(--green); color:#000; font-weight:700; font-size:13px;
+    padding:10px 20px; border-radius:20px;
+    transition:transform .3s; z-index:999;
+    white-space:nowrap; display:flex; align-items:center; gap:6px;
+  }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+
+  /* ── SCROLL ANIMATION ── */
+  .fade-up {
+    opacity:0; transform:translateY(20px);
+    transition:opacity .5s, transform .5s;
+  }
+  .fade-up.visible { opacity:1; transform:translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media(min-width:480px){
+    .cards { grid-template-columns:1fr 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-logo">⭐</div>
+  <div class="header-info">
+    <h1>SajawalStore</h1>
+    <span>Telegram Stars & Premium</span>
+  </div>
+  <div class="header-badge"><div class="dot"></div>Live</div>
+</header>
+
+<!-- HERO -->
+<section class="hero fade-up">
+  <div class="hero-glow"></div>
+  <h2>Get <span>Telegram Stars</span><br>&amp; Premium Instantly</h2>
+  <p>Secure, fast delivery at the best prices. Trusted by thousands of buyers worldwide.</p>
+</section>
+
+<!-- TRUST STRIP -->
+<div class="trust-strip fade-up">
+  <div class="trust-pill"><span class="icon">✅</span> Instant Delivery</div>
+  <div class="trust-pill"><span class="icon">🔒</span> USDT TRC20</div>
+  <div class="trust-pill"><span class="icon">▶️</span> 30K+ YouTube Subs</div>
+  <div class="trust-pill"><span class="icon">⭐</span> 5-Star Service</div>
+  <div class="trust-pill"><span class="icon">💬</span> 24/7 Support</div>
+</div>
+
+<!-- STARS SECTION -->
+<div class="section-head fade-up">
+  <div class="badge badge-star">⭐</div>
+  <div>
+    <h3>Telegram Stars</h3>
+    <p>Send gifts, unlock features & support creators</p>
+  </div>
+</div>
+
+<div class="cards" id="starsGrid">
+  <div class="card star-card" onclick="openModal('stars',100,'3 USDT','100 Stars','⭐ 100 Telegram Stars')">
+    <span class="card-icon">⭐</span>
+    <div class="card-amount star">100</div>
+    <div class="card-label">Stars</div>
+    <div class="card-price">3 USDT <sub></sub></div>
+    <div class="card-per">$0.03 per star</div>
+  </div>
+
+  <div class="card star-card" onclick="openModal('stars',250,'7 USDT','250 Stars','⭐ 250 Telegram Stars')">
+    <span class="card-icon">⭐</span>
+    <div class="card-amount star">250</div>
+    <div class="card-label">Stars</div>
+    <div class="best-tag gold">Popular</div>
+    <div class="card-price">7 USDT</div>
+    <div class="card-per">$0.028 per star</div>
+  </div>
+
+  <div class="card star-card" onclick="openModal('stars',500,'13 USDT','500 Stars','⭐ 500 Telegram Stars')">
+    <span class="card-icon">⭐</span>
+    <div class="card-amount star">500</div>
+    <div class="card-label">Stars</div>
+    <div class="card-price">13 USDT</div>
+    <div class="card-per">$0.026 per star</div>
+  </div>
+
+  <div class="card star-card" onclick="openModal('stars',1000,'25 USDT','1,000 Stars','⭐ 1,000 Telegram Stars')">
+    <span class="card-icon">⭐</span>
+    <div class="card-amount star">1,000</div>
+    <div class="card-label">Stars</div>
+    <div class="best-tag">Best Value</div>
+    <div class="card-price">25 USDT</div>
+    <div class="card-per">$0.025 per star</div>
+  </div>
+
+  <div class="card star-card" onclick="openModal('stars',2500,'60 USDT','2,500 Stars','⭐ 2,500 Telegram Stars')">
+    <span class="card-icon">⭐</span>
+    <div class="card-amount star">2,500</div>
+    <div class="card-label">Stars</div>
+    <div class="card-price">60 USDT</div>
+    <div class="card-per">$0.024 per star</div>
+  </div>
+
+  <div class="card star-card" onclick="openModal('stars',5000,'115 USDT','5,000 Stars','⭐ 5,000 Telegram Stars')">
+    <span class="card-icon">⭐</span>
+    <div class="card-amount star">5,000</div>
+    <div class="card-label">Stars</div>
+    <div class="best-tag">Mega</div>
+    <div class="card-price">115 USDT</div>
+    <div class="card-per">$0.023 per star</div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- PREMIUM SECTION -->
+<div class="section-head fade-up">
+  <div class="badge badge-prem">💎</div>
+  <div>
+    <h3>Telegram Premium</h3>
+    <p>Unlock all premium features instantly</p>
+  </div>
+</div>
+
+<div class="card-full fade-up" onclick="openModal('premium',1,'4 USDT','1 Month Premium','💎 Telegram Premium – 1 Month')">
+  <span class="icon-big">💎</span>
+  <div class="info">
+    <h4>1 Month</h4>
+    <p>Full Premium access · All features</p>
+  </div>
+  <div class="price-col">
+    <div class="price" style="color:var(--premium)">4 USDT</div>
+    <div class="per">per month</div>
+  </div>
+</div>
+
+<div class="card-full fade-up" onclick="openModal('premium',3,'11 USDT','3 Months Premium','💎 Telegram Premium – 3 Months')">
+  <span class="icon-big">💎</span>
+  <div class="info">
+    <h4>3 Months</h4>
+    <p>Save 8% · ~$3.67/mo</p>
+  </div>
+  <div class="price-col">
+    <div class="price" style="color:var(--premium)">11 USDT</div>
+    <div class="per">total</div>
+  </div>
+</div>
+
+<div class="card-full fade-up" onclick="openModal('premium',6,'21 USDT','6 Months Premium','💎 Telegram Premium – 6 Months')">
+  <span class="icon-big">💎</span>
+  <div class="info">
+    <h4>6 Months</h4>
+    <p>Save 12% · ~$3.50/mo · Most Popular</p>
+  </div>
+  <div class="price-col">
+    <div class="price" style="color:var(--premium)">21 USDT</div>
+    <div class="per">total</div>
+  </div>
+</div>
+
+<div class="card-full fade-up" onclick="openModal('premium',12,'38 USDT','12 Months Premium','💎 Telegram Premium – 1 Year')">
+  <span class="icon-big">💎</span>
+  <div class="info">
+    <h4>12 Months <span style="font-size:10px;background:var(--prem-glow);color:var(--premium);padding:2px 6px;border-radius:6px;font-family:sans-serif">Best Deal</span></h4>
+    <p>Save 21% · ~$3.17/mo · Yearly</p>
+  </div>
+  <div class="price-col">
+    <div class="price" style="color:var(--premium)">38 USDT</div>
+    <div class="per">total</div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- HOW IT WORKS -->
+<div class="section-head fade-up">
+  <div class="badge badge-info">📋</div>
+  <div>
+    <h3>How to Order</h3>
+    <p>Simple 3-step process</p>
+  </div>
+</div>
+
+<div class="steps">
+  <div class="step fade-up">
+    <div class="step-num">1</div>
+    <div class="step-text">
+      <h4>Choose Your Package</h4>
+      <p>Select Telegram Stars or Premium plan you want from above.</p>
+    </div>
+  </div>
+  <div class="step fade-up">
+    <div class="step-num">2</div>
+    <div class="step-text">
+      <h4>Send USDT (TRC20)</h4>
+      <p>Transfer the exact amount to our wallet. USDT TRC20 only — double-check the network!</p>
+    </div>
+  </div>
+  <div class="step fade-up">
+    <div class="step-num">3</div>
+    <div class="step-text">
+      <h4>Contact Support with Proof</h4>
+      <p>Send your payment screenshot + your Telegram username to <code>@sajawalbudhana3</code>. Delivery within minutes.</p>
+    </div>
+  </div>
+</div>
+
+<!-- WALLET BOX -->
+<div class="wallet-box fade-up">
+  <div class="wallet-label">🔒 Payment Wallet – USDT TRC20 Only</div>
+  <div class="wallet-addr" id="walletAddr">TTWYTUp1VEbTkQJcwnmujwsfKJ6Ud3Y3au</div>
+  <button class="copy-btn" onclick="copyWallet()">
+    <span>📋</span> Copy Wallet Address
+  </button>
+</div>
+
+<div class="divider"></div>
+
+<!-- TRUST / ABOUT -->
+<div class="section-head fade-up">
+  <div class="badge badge-info">🏆</div>
+  <div>
+    <h3>Why Trust Us?</h3>
+    <p>Verified seller with proven track record</p>
+  </div>
+</div>
+
+<div class="steps">
+  <div class="step fade-up">
+    <div class="step-num" style="background:linear-gradient(135deg,#FF0000,#CC0000)">▶</div>
+    <div class="step-text">
+      <h4>YouTube Creator – 30,000+ Subscribers</h4>
+      <p>We are an established YouTube creator with <strong>30K+ subscribers</strong>. Our reputation is public & verifiable. We can't afford to scam — our entire career is on the line. Search <code>@sajawalbudhana3</code> to verify.</p>
+    </div>
+  </div>
+  <div class="step fade-up">
+    <div class="step-num" style="background:linear-gradient(135deg,#FFD60A,#CC9900)">⭐</div>
+    <div class="step-text">
+      <h4>Hundreds of Satisfied Customers</h4>
+      <p>Consistent 5-star ratings from our buyers. Fast delivery, honest pricing, and real support after purchase.</p>
+    </div>
+  </div>
+  <div class="step fade-up">
+    <div class="step-num" style="background:linear-gradient(135deg,#3FB950,#2a7e38)">🔒</div>
+    <div class="step-text">
+      <h4>Transparent & Accountable</h4>
+      <p>Fixed public prices. No hidden fees. USDT TRC20 payments are traceable — full accountability on every transaction.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SUPPORT -->
+<div class="support-box fade-up">
+  <div class="avatar">👨‍💻</div>
+  <h4>24/7 Customer Support</h4>
+  <p>Questions? Order issues? We reply fast.<br>Average response time: under 10 minutes.</p>
+  <a class="tg-btn" href="https://t.me/sajawalbudhana3" target="_blank">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.96 6.504-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+    Chat with @sajawalbudhana3
+  </a>
+</div>
+
+<!-- BOTTOM NOTE -->
+<div class="bottom-note">
+  ⚠️ Always send <strong>USDT on TRC20 network only</strong>.<br>
+  Sending on wrong network = loss of funds (not recoverable).<br><br>
+  © 2025 SajawalStore · All rights reserved
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-drag"></div>
+    <div class="modal-icon" id="modalIcon">⭐</div>
+    <h3 id="modalTitle">100 Telegram Stars</h3>
+    <p class="sub" id="modalSub">Fast delivery after payment confirmation</p>
+
+    <div class="modal-price">
+      <span class="lbl">Total Amount</span>
+      <span class="val" id="modalPrice">3 USDT</span>
+    </div>
+
+    <div class="modal-steps">
+      <div class="ms">
+        <div class="ms-num">1</div>
+        <p>Send exactly <strong id="ms-price">3 USDT</strong> via <strong>USDT TRC20</strong> to the wallet below.</p>
+      </div>
+      <div class="ms">
+        <div class="ms-num">2</div>
+        <p>Screenshot your payment receipt.</p>
+      </div>
+      <div class="ms">
+        <div class="ms-num">3</div>
+        <p>Open Telegram → message <strong>@sajawalbudhana3</strong> with your screenshot + your Telegram username. Delivery in minutes!</p>
+      </div>
+    </div>
+
+    <div class="modal-addr" id="modalAddr">TTWYTUp1VEbTkQJcwnmujwsfKJ6Ud3Y3au</div>
+
+    <button class="copy-btn" style="margin-bottom:12px" onclick="copyWallet()">📋 Copy Wallet Address</button>
+
+    <a class="modal-btn" href="https://t.me/sajawalbudhana3" target="_blank">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.96 6.504-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+      Send Payment Proof to @sajawalbudhana3
+    </a>
+    <button class="modal-close" onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Wallet address copied!</div>
+
+<script>
+  // Telegram WebApp init
+  if (window.Telegram && window.Telegram.WebApp) {
+    Telegram.WebApp.ready();
+    Telegram.WebApp.expand();
+    Telegram.WebApp.setHeaderColor('#0d1117');
+    Telegram.WebApp.setBackgroundColor('#0d1117');
+  }
+
+  const WALLET = 'TTWYTUp1VEbTkQJcwnmujwsfKJ6Ud3Y3au';
+
+  // Modal
+  function openModal(type, qty, price, label, fullLabel) {
+    document.getElementById('modalTitle').textContent = fullLabel;
+    document.getElementById('modalPrice').textContent = price;
+    document.getElementById('ms-price').textContent = price;
+    document.getElementById('modalIcon').textContent = type === 'stars' ? '⭐' : '💎';
+    document.getElementById('modalSub').textContent =
+      type === 'stars'
+        ? `${qty} Stars delivered to your Telegram account`
+        : `Premium activated for ${qty} month${qty > 1 ? 's' : ''}`;
+    document.getElementById('modalOverlay').classList.add('open');
+    if (window.Telegram && Telegram.WebApp.HapticFeedback)
+      Telegram.WebApp.HapticFeedback.impactOccurred('light');
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  function closeModalOutside(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  }
+
+  // Copy wallet
+  function copyWallet() {
+    navigator.clipboard.writeText(WALLET).then(() => showToast()).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = WALLET; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      showToast();
+    });
+    if (window.Telegram && Telegram.WebApp.HapticFeedback)
+      Telegram.WebApp.HapticFeedback.notificationOccurred('success');
+  }
+
+  function showToast() {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // Scroll fade-in
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+
+  // Back button
+  if (window.Telegram && Telegram.WebApp.BackButton) {
+    Telegram.WebApp.BackButton.onClick(() => {
+      if (document.getElementById('modalOverlay').classList.contains('open')) {
+        closeModal();
+      }
+    });
+  }
+</script>
+</body>
+</html>
